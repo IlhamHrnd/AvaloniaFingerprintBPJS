@@ -192,7 +192,7 @@
                                ToolTip.Tip="Verifikasi Sidik Jari"
                                Foreground="{DynamicResource App.Text.Primary.Brush}" />
                     <TextBlock Classes="caption" TextWrapping="Wrap" MaxWidth="560"
-                               Text="Pastikan sidik jari peserta BPJS terverifikasi sebelum memilih rujukan." />
+                               Text="Verifikasi sidik jari peserta BPJS (opsional). Pemilihan rujukan, poli, dan dokter tetap dapat dilakukan tanpa verifikasi." />
                   </StackPanel>
                 </Grid>
 

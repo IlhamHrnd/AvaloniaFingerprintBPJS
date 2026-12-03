@@ -38,9 +38,10 @@ namespace AvaloniaFingerprint.ViewModels;
 /// <see cref="PrintoutServices"/> + <see cref="ReportLibrary.Sep"/>/<see cref="ReportLibrary.Barcode"/>.
 /// </para>
 /// <para>
-/// ComboBox "Rujukan Pasien" terkunci sampai sidik jari pasien terverifikasi (§11). Tombol
-/// "Verifikasi Finger" memakai mekanisme yang sama dengan halaman Verifikasi Sidik Jari:
-/// <see cref="FingerprintServices.CaptureAsync"/> lalu
+/// Verifikasi sidik jari bersifat opsional dan bukan prasyarat alur ini: pemilihan rujukan,
+/// poli, dan dokter tidak menunggu status verifikasi. Tombol "Verifikasi Finger" tetap
+/// tersedia sebagai verifikasi manual memakai mekanisme yang sama dengan halaman Verifikasi
+/// Sidik Jari — <see cref="FingerprintServices.CaptureAsync"/> lalu
 /// <see cref="FingerprintServices.Verify"/> dengan <c>keyword</c> = <see cref="Ssn"/> pasien
 /// terpilih dan <c>jnsFilter</c> diturunkan dari panjangnya (16 digit → <c>nik</c>,
 /// 13 digit → <c>psnoka</c>). Status verifikasi hanya berlaku untuk pasien yang sedang dipilih:
@@ -678,8 +679,8 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
 
     /// <summary>
     /// True hanya bila sidik jari pasien yang sedang dipilih sudah lolos verifikasi BPJS.
-    /// Nilai ini yang membuka ComboBox "Rujukan Pasien" (§11) dan selalu kembali false saat
-    /// pasien berganti / state dibersihkan.
+    /// Nilainya hanya dipakai panel status sebagai informasi (tidak lagi mengunci ComboBox
+    /// "Rujukan Pasien") dan selalu kembali false saat pasien berganti / state dibersihkan.
     /// </summary>
     [ObservableProperty]
     private bool _isFingerprintVerified;
@@ -741,11 +742,12 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
 
     /// <summary>
     /// Pemilihan rujukan (dan poli/dokter turunannya) hanya aktif saat sesi login valid,
-    /// rujukan tersedia, tidak ada permintaan yang sedang berjalan, dan sidik jari pasien
-    /// terpilih sudah terverifikasi (§6, §8, §10.3, §11).
+    /// rujukan tersedia, dan tidak ada permintaan yang sedang berjalan (§6, §8, §10.3).
+    /// Status sidik jari sengaja tidak dipakai: verifikasi tetap tersedia lewat tombol,
+    /// tetapi bukan prasyarat pemilihan rujukan, poli, maupun dokter.
     /// </summary>
     public bool IsRujukanEnabled =>
-        IsLoggedIn && !IsBusy && !IsRujukanBusy && HasRujukanOptions && IsFingerprintVerified;
+        IsLoggedIn && !IsBusy && !IsRujukanBusy && HasRujukanOptions;
 
     /// <summary>
     /// Poli tujuan untuk rujukan terpilih, hasil
@@ -929,8 +931,8 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
     partial void OnIsDokterBusyChanged(bool value) => OnPropertyChanged(nameof(IsDokterEnabled));
 
     /// <summary>
-    /// Verifikasi sidik jari membuka/mengunci ComboBox rujukan dan mengubah state panel,
-    /// jadi kedua derived state ikut diberitakan (§11).
+    /// Perubahan status verifikasi tetap diberitakan ke state panel/banner (§11). ComboBox
+    /// "Rujukan Pasien" tidak ikut terkunci karena verifikasi bukan prasyarat pemilihan.
     /// </summary>
     partial void OnIsFingerprintVerifiedChanged(bool value)
     {
@@ -938,7 +940,10 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsFingerprintPending));
     }
 
-    /// <summary>Selama memindai, panel menampilkan progress dan ComboBox tetap terkunci.</summary>
+    /// <summary>
+    /// Selama memindai, panel menampilkan progress. ComboBox rujukan tidak ikut terkunci
+    /// karena verifikasi bukan prasyarat pemilihan.
+    /// </summary>
     partial void OnIsFingerprintBusyChanged(bool value)
     {
         OnPropertyChanged(nameof(IsRujukanEnabled));
@@ -1287,8 +1292,8 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
         // datang, termasuk saat No. RM yang dicari sama dengan pasien sebelumnya (§6).
         Ssn = string.Empty;
 
-        // Status verifikasi ikut dibuang: pasien yang muncul berikutnya wajib diverifikasi
-        // ulang sebelum ComboBox rujukan terbuka (§6, §11).
+        // Status verifikasi ikut dibuang: pasien yang muncul berikutnya mulai dari belum
+        // terverifikasi (§6, §11). ComboBox rujukan tidak menunggu status ini.
         ResetFingerprintVerification(FingerprintPendingMessage);
 
         BusyMessage = DefaultBusyMessage;
@@ -1682,8 +1687,8 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
 
         ClearRujukan();
 
-        // Terakhir: membatalkan verifikasi yang mungkin masih berjalan sekaligus mengunci
-        // ComboBox rujukan sampai pasien berikutnya diverifikasi.
+        // Terakhir: membatalkan verifikasi yang mungkin masih berjalan. ComboBox rujukan
+        // tidak ikut terkunci karena verifikasi bukan prasyarat pemilihan.
         ResetFingerprintVerification(FingerprintNoPatientMessage);
     }
 
