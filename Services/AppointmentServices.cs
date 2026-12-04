@@ -5,12 +5,12 @@ using System;
 
 namespace AvaloniaFingerprint.Services
 {
-    public class AppointmentServices(IConfiguration config, SessionService session) : BaseService(config, session)
+    public class AppointmentServices(IConfiguration config) : BaseService(config)
     {
         public Root<string> AppointmentNoFromFinger(Filters.Appointment.AppointmentNoFromFinger filter)
         {
             var result = new Root<string>();
-            var header = headers(Session.Username);
+            var header = headers(currentUsername);
 
             var response = RestResponse(url, $"Appointment/AppointmentNoFromFinger?noKartu={filter.noKartu}&nik={filter.nik}&patientName={filter.patientName}&dateTime={Converter.DateFormat(DateTime.Now, DateFormat.Yearmonthdate)}", timeout, header, 1, 1);
             try
@@ -31,7 +31,7 @@ namespace AvaloniaFingerprint.Services
         public Root<string> GenerateRegistration(string kdBooking)
         {
             var result = new Root<string>();
-            var header = headers(Session.Username);
+            var header = headers(currentUsername);
 
             var response = RestResponse(url, $"Appointment/GenerateRegistration?kdBooking={kdBooking}", timeout, header, 1, 2);
             try
@@ -52,7 +52,7 @@ namespace AvaloniaFingerprint.Services
         public Root<string> AppointmentToRegistrationNumber(string kdBooking)
         {
             var result = new Root<string>();
-            var header = headers(Session.Username);
+            var header = headers(currentUsername);
 
             var response = RestResponse(url, $"Appointment/AppointmentToRegistrationNumber?appointmentNo={kdBooking}", timeout, header, 1, 1);
             try

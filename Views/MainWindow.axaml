@@ -35,7 +35,7 @@
 
       <!-- ===== Sidebar (§8.2) ===== -->
       <Border Grid.Column="0" Background="{DynamicResource App.Surface.Sidebar.Brush}" Padding="16,16,16,12">
-        <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+        <Grid RowDefinitions="Auto,Auto,*">
 
           <!-- Brand -->
           <StackPanel Grid.Row="0" Margin="0,0,0,24">
@@ -77,31 +77,7 @@
             </Button>
           </StackPanel>
 
-          <!-- Kartu petugas (§8.2) -->
-          <Border Grid.Row="3" Background="{DynamicResource App.Surface.SidebarHover.Brush}"
-                  BorderBrush="#14FFFFFF" BorderThickness="1"
-                  CornerRadius="{StaticResource App.Radius.L}" Padding="12" Margin="0,0,0,8">
-            <StackPanel Spacing="4">
-              <TextBlock Text="{Binding PetugasName}" FontWeight="SemiBold"
-                         Foreground="{DynamicResource App.Text.OnSidebar.Brush}"
-                         TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PetugasName}" />
-              <TextBlock Text="{Binding PetugasDetail}" Classes="caption"
-                         Foreground="{DynamicResource App.Text.OnSidebarMuted.Brush}"
-                         TextWrapping="Wrap" ToolTip.Tip="{Binding PetugasDetail}" />
-            </StackPanel>
-          </Border>
-
-          <!-- Login / Logout: busy → ProgressBar ringkas menggantikan teks (§9.1) -->
-          <Button Grid.Row="4" Classes="primary" Classes.on-dark="{Binding IsLoggedIn}"
-                  Command="{Binding ToggleLoginCommand}" IsEnabled="{Binding !IsLoginBusy}"
-                  HorizontalAlignment="Stretch">
-            <Panel MinHeight="16">
-              <TextBlock Text="{Binding LoginButtonText}" IsVisible="{Binding !IsLoginBusy}"
-                         VerticalAlignment="Center" />
-              <ProgressBar Classes="busy" Width="48" IsVisible="{Binding IsLoginBusy}"
-                           HorizontalAlignment="Center" />
-            </Panel>
-          </Button>
+          <!-- Kartu petugas (§8.2) dihapus: identitas petugas diisi konfigurasi, bukan sesi login. -->
         </Grid>
       </Border>
 

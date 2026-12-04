@@ -11,8 +11,7 @@ namespace AvaloniaFingerprint.Services
 {
     public class UsbDeviceWatcherServices(
         IConfiguration config,
-        SessionService session,
-        FingerprintSdkProbe? sdkProbe = null) : BaseService(config, session), IDisposable
+        FingerprintSdkProbe? sdkProbe = null) : BaseService(config), IDisposable
     {
         private const string DeviceQuery = "SELECT Name, DeviceID, PNPClass, Status, Present, ConfigManagerErrorCode FROM Win32_PnPEntity " +
             "WHERE PNPClass = 'Biometric' OR DeviceID LIKE '%VID_05BA%' " +

@@ -14,16 +14,16 @@ namespace AvaloniaFingerprint.Services
     {
         private readonly UsbDeviceWatcherServices watcher;
 
-        public FingerprintServices(IConfiguration config, SessionService session) : base(config, session)
+        public FingerprintServices(IConfiguration config) : base(config)
         {
-            watcher = new UsbDeviceWatcherServices(config, session, ProbeSdkReader);
+            watcher = new UsbDeviceWatcherServices(config, ProbeSdkReader);
             watcher.StatusChanged += (_, state) => DeviceStateChanged?.Invoke(this, state);
         }
 
         public Root<Models.Fingerprint.Verify.VerifyRoot> Verify(Filters.Fingerprint.Verify verify)
         {
             var result = new Root<Models.Fingerprint.Verify.VerifyRoot>();
-            var header = headers(Session.UserId);
+            var header = headers(currentUsername);
 
             var response = RestResponse(url, "Finger/Verify", timeout, header, 1, 2, verify);
             try

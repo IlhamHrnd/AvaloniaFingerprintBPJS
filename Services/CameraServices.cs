@@ -10,12 +10,12 @@ namespace AvaloniaFingerprint.Services
         private readonly CameraDeviceWatcherServices watcher;
         private readonly CameraPreviewServices preview;
 
-        public CameraServices(IConfiguration config, SessionService session) : base(config, session)
+        public CameraServices(IConfiguration config) : base(config)
         {
-            watcher = new CameraDeviceWatcherServices(config, session);
+            watcher = new CameraDeviceWatcherServices(config);
             watcher.StatusChanged += (_, e) => DeviceStatusChanged?.Invoke(this, e);
 
-            preview = new CameraPreviewServices(config, session);
+            preview = new CameraPreviewServices(config);
 
             preview.StateChanged += (_, _) => RaiseStatus();
             preview.FrameReady += (_, e) => FrameReady?.Invoke(this, e);

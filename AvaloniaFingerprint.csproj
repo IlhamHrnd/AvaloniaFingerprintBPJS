@@ -105,8 +105,16 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!--
+      appsettings.json sengaja tetap sebagai file terpisah (tidak di-embed ke executable) dan
+      dibaca dari AppContext.BaseDirectory saat startup, sehingga FingerSettings:CurrentUsername
+      dan konfigurasi lain bisa diubah manual di folder hasil publish tanpa rebuild. PreserveNewest
+      hanya menyalin ulang bila file sumber lebih baru, jadi appsettings.json yang sudah diedit
+      di folder aplikasi tidak ditimpa setiap kali aplikasi dijalankan.
+    -->
     <None Update="appsettings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
     <!--
       Model dlib untuk FaceRecognitionDotNet. Sengaja memakai Update (bukan Include)

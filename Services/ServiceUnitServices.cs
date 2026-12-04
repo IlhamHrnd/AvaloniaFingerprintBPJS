@@ -6,12 +6,12 @@ using System.Collections.Generic;
 
 namespace AvaloniaFingerprint.Services
 {
-    public class ServiceUnitServices(IConfiguration config, SessionService session) : BaseService(config, session)
+    public class ServiceUnitServices(IConfiguration config) : BaseService(config)
     {
         public Root<List<Models.ServiceUnit.ServiceUnitBridging>> ServiceUnitBridgings(string suId)
         {
             var result = new Root<List<Models.ServiceUnit.ServiceUnitBridging>>();
-            var header = headers(Session.Username);
+            var header = headers(currentUsername);
 
             List<Parameter> param =
             [

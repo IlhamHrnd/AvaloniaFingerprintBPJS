@@ -9,13 +9,21 @@ using System.IO;
 
 namespace AvaloniaFingerprint.Services
 {
-    public  class BaseService(IConfiguration config, SessionService session)
+    public  class BaseService(IConfiguration config)
     {
         #region Variabel
         protected IConfiguration config { get; set; } = config;
         protected string url = config["Apps:DatinAPI"] ?? string.Empty;
         protected int timeout = int.Parse(config["Apps:Timeout"] ?? string.Empty);
-        protected SessionService Session { get; set; } = session;
+        /// <summary>
+        /// Identitas petugas dari appsettings.json (<c>FingerSettings:CurrentUsername</c>).
+        /// Aplikasi ini tidak punya login interaktif: nilai yang sama dipakai sebagai header
+        /// <c>Authorization: Bearer</c> pada service BPJS yang membutuhkannya dan sebagai
+        /// <c>userId</c> pada Create Registration. Nilai kosong berarti header Authorization
+        /// tidak dikirim, sama seperti perilaku <see cref="headers"/> sebelumnya.
+        /// </summary>
+        protected string currentUsername { get; set; } =
+            (config["FingerSettings:CurrentUsername"] ?? string.Empty).Trim();
         protected string SdkMissingMessage = "SDK DigitalPersona (DPUruNet.dll) tidak ditemukan saat build. " +
             "Install U.are.U RTE atau salin DPUruNet.dll ke folder lib\\, lalu build ulang.";
         protected int captureTimeoutMs { get; set; } = int.Parse(config["Apps:CaptureTimeOut"] ?? "7000");

@@ -5,12 +5,12 @@ using System;
 
 namespace AvaloniaFingerprint.Services
 {
-    public class PrintoutServices(IConfiguration config, SessionService session) : BaseService(config, session)
+    public class PrintoutServices(IConfiguration config) : BaseService(config)
     {
         public Root<Models.Printout.Sep> Sep(string kdBooking, bool isFromAppointment, DateTime dateTime)
         {
             var result = new Root<Models.Printout.Sep>();
-            var header = headers(Session.Username);
+            var header = headers(currentUsername);
 
             var response = RestResponse(url, $"PrintOut/Sep?kdBooking={kdBooking}&isFromAppointment={isFromAppointment.ToString().ToLower()}&dateTime={Converter.DateFormat(dateTime, DateFormat.Yearmonthdate)}", timeout, header, 1, 1);
             try
@@ -31,7 +31,7 @@ namespace AvaloniaFingerprint.Services
         public Root<Models.Printout.Label> Label(string kdBooking, DateTime dateTime)
         {
             var result = new Root<Models.Printout.Label>();
-            var header = headers(Session.Username);
+            var header = headers(currentUsername);
 
             var response = RestResponse(url, $"PrintOut/Label?kdBooking={kdBooking}&dateTime={Converter.DateFormat(dateTime, DateFormat.Yearmonthdate)}&type=1", timeout, header, 1, 1);
             try

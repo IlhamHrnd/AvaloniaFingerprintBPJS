@@ -15,7 +15,6 @@ public partial class MainWindow : Window
         {
             if (DataContext is MainWindowViewModel vm)
             {
-                vm.ShowLoginDialog = ShowLoginDialogAsync;
                 vm.ShowThemeDialog = ShowThemeDialogAsync;
             }
         };
@@ -37,14 +36,6 @@ public partial class MainWindow : Window
         }
 
         base.OnKeyDown(e);
-    }
-
-    private async Task ShowLoginDialogAsync()
-    {
-        var viewModel = new LoginViewModel(AppServices.Current);
-        var dialog = new LoginWindow { DataContext = viewModel };
-        viewModel.RequestClose = () => dialog.Close();
-        await dialog.ShowDialog(this);
     }
 
     private Task ShowThemeDialogAsync()

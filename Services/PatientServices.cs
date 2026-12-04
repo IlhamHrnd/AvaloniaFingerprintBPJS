@@ -6,12 +6,12 @@ using System.Collections.Generic;
 
 namespace AvaloniaFingerprint.Services
 {
-    public class PatientServices(IConfiguration config, SessionService session) : BaseService(config, session)
+    public class PatientServices(IConfiguration config) : BaseService(config)
     {
         public Root<List<Models.Patient.PatientList>> GetPatientList(string filter, int searchType)
         {
             var result = new Root<List<Models.Patient.PatientList>>();
-            var header = headers(Session.Username);
+            var header = headers(currentUsername);
 
             List<Parameter> param =
             [

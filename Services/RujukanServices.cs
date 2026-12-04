@@ -6,12 +6,12 @@ using System.Collections.Generic;
 
 namespace AvaloniaFingerprint.Services
 {
-    public class RujukanServices(IConfiguration config, SessionService session) : BaseService(config, session)
+    public class RujukanServices(IConfiguration config) : BaseService(config)
     {
         public Root<Models.Rujukan.FirstRujukanFromPatientId.Root> FirstRujukanFromPatientId(string patId)
         {
             var result = new Root<Models.Rujukan.FirstRujukanFromPatientId.Root>();
-            var header = headers(Session.Username);
+            var header = headers(currentUsername);
             List<Parameter> param =
             [
                 new Parameter
@@ -47,7 +47,7 @@ namespace AvaloniaFingerprint.Services
         public Root<string> CreateSepFromRujukanBaru(Filters.Rujukan.CreateSepFromRujukanBaruRequest request)
         {
             var result = new Root<string>();
-            var header = headers(Session.Username);
+            var header = headers(currentUsername);
 
             var response = RestResponse(url, "Rujukan/CreateSepFromRujukanBaru", timeout, header, 1, 2, request);
             try

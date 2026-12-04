@@ -7,12 +7,12 @@ using System.Collections.Generic;
 
 namespace AvaloniaFingerprint.Services
 {
-    public class ParamedicServices(IConfiguration config, SessionService session) : BaseService(config, session)
+    public class ParamedicServices(IConfiguration config) : BaseService(config)
     {
         public Root<List<Models.Paramedic.ParamedicScheduleBpjsQuota>> ParamedicScheduleBpjsQuota(DateTime startDate, DateTime endDate, string parId, string suId)
         {
             var result = new Root<List<Models.Paramedic.ParamedicScheduleBpjsQuota>>();
-            var header = headers(Session.Username);
+            var header = headers(currentUsername);
 
             List<Parameter> param =
             [

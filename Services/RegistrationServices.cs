@@ -4,7 +4,7 @@ using System;
 
 namespace AvaloniaFingerprint.Services
 {
-    public class RegistrationServices(IConfiguration config, SessionService session) : BaseService(config, session)
+    public class RegistrationServices(IConfiguration config) : BaseService(config)
     {
         /// <summary>
         /// Mendaftarkan pasien rujukan baru lewat
@@ -17,7 +17,7 @@ namespace AvaloniaFingerprint.Services
         public Root<string> CreateRegistrationFromNewRujukan(Filters.Registration.CreateRegistrationFromNewRujukanRequest request)
         {
             var result = new Root<string>();
-            var header = headers(Session.Username);
+            var header = headers(currentUsername);
 
             var response = RestResponse(url, "Registration/CreateRegistrationFromNewRujukan", timeout, header, 1, 2, request);
             try

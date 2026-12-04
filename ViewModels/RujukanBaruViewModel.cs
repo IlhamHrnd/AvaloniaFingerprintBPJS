@@ -45,7 +45,7 @@ namespace AvaloniaFingerprint.ViewModels;
 /// <see cref="FingerprintServices.Verify"/> dengan <c>keyword</c> = <see cref="Ssn"/> pasien
 /// terpilih dan <c>jnsFilter</c> diturunkan dari panjangnya (16 digit → <c>nik</c>,
 /// 13 digit → <c>psnoka</c>). Status verifikasi hanya berlaku untuk pasien yang sedang dipilih:
-/// pencarian baru, pasien gagal/tidak ditemukan, No. RM berubah, "Bersihkan", dan logout
+/// pencarian baru, pasien gagal/tidak ditemukan, No. RM berubah, dan "Bersihkan"
 /// mengembalikannya ke belum terverifikasi lewat <see cref="ResetFingerprintVerification"/>.
 /// </para>
 /// </summary>
@@ -115,7 +115,7 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
 
     /// <summary>
     /// Naik setiap status verifikasi sidik jari dibuang (pencarian baru, pasien berganti,
-    /// "Bersihkan", logout) dan setiap verifikasi baru dimulai. Hasil capture/verify yang
+    /// "Bersihkan") dan setiap verifikasi baru dimulai. Hasil capture/verify yang
     /// datang terlambat dibuang agar tidak pernah menandai pasien berikutnya sebagai
     /// terverifikasi (§6).
     /// </summary>
@@ -124,14 +124,7 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
     public RujukanBaruViewModel(AppServices services)
     {
         _services = services;
-        IsLoggedIn = services.Session.IsLoggedIn;
     }
-
-    /// <summary>Diisi MainWindowViewModel; tombol "Login Sekarang" pada overlay login (§10.3).</summary>
-    public Action? RequestLogin { get; set; }
-
-    [RelayCommand]
-    private void RequestLoginNow() => RequestLogin?.Invoke();
 
     /// <summary>
     /// Tombol "Cetak Label": membuat SEP dari rujukan baru, mendaftarkan pasien memakai nomor SEP
@@ -152,7 +145,9 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
     /// <para>
     /// Identifier dibaca dari state ViewModel (bukan dari teks ComboBox): <see cref="PatientId"/>,
     /// <see cref="NoKunjungan"/>, <see cref="BpjsServiceUnitId"/>, dan <see cref="BpjsParamedicId"/>.
-    /// <c>userId</c> berasal dari sesi login (<see cref="SessionService.UserId"/>). Satu
+    /// <c>userId</c> berasal dari konfigurasi
+    /// (<c>FingerSettings:CurrentUsername</c> pada <c>appsettings.json</c>, dibaca oleh
+    /// <c>BaseService.currentUsername</c>). Satu
     /// <c>visitDate</c> dipakai untuk Create SEP, Create Registration, dan kedua data cetak supaya
     /// seluruh transaksi merujuk ke waktu kunjungan yang sama.
     /// </para>
@@ -206,11 +201,15 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
             return;
         }
 
-        // userId tidak pernah di-hardcode: hanya diambil dari sesi login aplikasi.
-        var userId = _services.Session.UserId;
+        // userId tidak pernah di-hardcode: hanya diambil dari konfigurasi
+        // FingerSettings:CurrentUsername (aplikasi tidak punya login interaktif).
+        var userId = (_services.Settings.Configuration["FingerSettings:CurrentUsername"] ?? string.Empty).Trim();
         if (string.IsNullOrWhiteSpace(userId))
         {
-            SetStatus("Sesi user tidak valid. Login ulang sebelum mencetak label.", true);
+            SetStatus(
+                "FingerSettings:CurrentUsername belum diisi pada appsettings.json. " +
+                "Lengkapi konfigurasi lalu jalankan ulang aplikasi sebelum mencetak label.",
+                true);
             return;
         }
 
@@ -543,7 +542,8 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
                 {
                     rptSource = labelSource,
                     parameters = labelParameters,
-                    printerName = printerLaser
+                    printerName = printerLaser,
+                    copies = 4
                 });
             }
             catch (Exception e)
@@ -570,21 +570,9 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Cetak Label hanya bisa ditekan saat sesi login valid dan tidak ada permintaan berjalan,
-    /// sama seperti tombol cari (§10.3).
+    /// Cetak Label hanya bisa ditekan saat tidak ada permintaan berjalan (§10.3).
     /// </summary>
-    private bool CanCetakLabel() => IsLoggedIn && !IsBusy;
-
-    /// <summary>
-    /// Status sesi. Overlay "Login Required" (§8.5, §10.3) tampil selama false, dan seluruh
-    /// input/aksi halaman ikut terkunci sampai login berhasil.
-    /// </summary>
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(CariPasienCommand))]
-    [NotifyCanExecuteChangedFor(nameof(CetakLabelCommand))]
-    [NotifyCanExecuteChangedFor(nameof(VerifikasiFingerCommand))]
-    [NotifyCanExecuteChangedFor(nameof(BersihkanCommand))]
-    private bool _isLoggedIn;
+    private bool CanCetakLabel() => !IsBusy;
 
     /// <summary>No. Rekam Medis yang diketik/dipindai petugas; dikirim apa adanya sebagai filter.</summary>
     [ObservableProperty]
@@ -656,9 +644,9 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
 
     /// <summary>
     /// Input yang bisa diedit petugas (No. RM, tombol cari, tombol aksi) hanya aktif saat
-    /// sesi login valid dan tidak ada permintaan yang berjalan (§10.3).
+    /// tidak ada permintaan yang berjalan (§10.3).
     /// </summary>
-    public bool IsInputEnabled => IsLoggedIn && !IsBusy;
+    public bool IsInputEnabled => !IsBusy;
 
     [ObservableProperty]
     private string _statusMessage = string.Empty;
@@ -741,13 +729,13 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
     public bool HasRujukanOptions => RujukanOptions.Count > 0;
 
     /// <summary>
-    /// Pemilihan rujukan (dan poli/dokter turunannya) hanya aktif saat sesi login valid,
-    /// rujukan tersedia, dan tidak ada permintaan yang sedang berjalan (§6, §8, §10.3).
+    /// Pemilihan rujukan (dan poli/dokter turunannya) hanya aktif saat rujukan tersedia,
+    /// dan tidak ada permintaan yang sedang berjalan (§6, §8, §10.3).
     /// Status sidik jari sengaja tidak dipakai: verifikasi tetap tersedia lewat tombol,
     /// tetapi bukan prasyarat pemilihan rujukan, poli, maupun dokter.
     /// </summary>
     public bool IsRujukanEnabled =>
-        IsLoggedIn && !IsBusy && !IsRujukanBusy && HasRujukanOptions;
+        !IsBusy && !IsRujukanBusy && HasRujukanOptions;
 
     /// <summary>
     /// Poli tujuan untuk rujukan terpilih, hasil
@@ -786,11 +774,11 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
     public bool HasPoliOptions => PoliOptions.Count > 0;
 
     /// <summary>
-    /// ComboBox poli hanya aktif setelah login dan rujukan dipilih, saat daftar poli sudah
+    /// ComboBox poli hanya aktif setelah rujukan dipilih, saat daftar poli sudah
     /// terisi, dan saat tidak ada permintaan lain yang berjalan.
     /// </summary>
     public bool IsPoliEnabled =>
-        IsLoggedIn && SelectedRujukan is not null && !IsBusy && !IsRujukanBusy && !IsPoliBusy && HasPoliOptions;
+        SelectedRujukan is not null && !IsBusy && !IsRujukanBusy && !IsPoliBusy && HasPoliOptions;
 
     /// <summary>
     /// Jadwal dokter untuk poli terpilih, hasil
@@ -831,11 +819,11 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
     public bool HasDokterOptions => DokterOptions.Count > 0;
 
     /// <summary>
-    /// ComboBox dokter hanya aktif setelah login dan poli dipilih, saat jadwal sudah terisi,
+    /// ComboBox dokter hanya aktif setelah poli dipilih, saat jadwal sudah terisi,
     /// dan saat tidak ada permintaan lain yang berjalan.
     /// </summary>
     public bool IsDokterEnabled =>
-        IsLoggedIn && SelectedPoli is not null && !IsBusy && !IsPoliBusy && !IsDokterBusy && HasDokterOptions;
+        SelectedPoli is not null && !IsBusy && !IsPoliBusy && !IsDokterBusy && HasDokterOptions;
 
     /// <summary>
     /// Total kuota (<c>quota</c>) jadwal dokter terpilih. Null selama dokter belum dipilih
@@ -893,19 +881,6 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
     /// input No. RM ikut terkunci pada kondisi yang sama.
     /// </summary>
     partial void OnIsBusyChanged(bool value)
-    {
-        OnPropertyChanged(nameof(IsInputEnabled));
-        OnPropertyChanged(nameof(IsRujukanEnabled));
-        OnPropertyChanged(nameof(IsPoliEnabled));
-        OnPropertyChanged(nameof(IsDokterEnabled));
-    }
-
-    /// <summary>
-    /// Login/logout mengubah seluruh derived state: overlay "Login Required" memakai
-    /// <see cref="IsLoggedIn"/> langsung, sedangkan input dan pilihan rujukan/poli/dokter
-    /// memakai flag turunan yang ikut dihitung ulang di sini (§10.3).
-    /// </summary>
-    partial void OnIsLoggedInChanged(bool value)
     {
         OnPropertyChanged(nameof(IsInputEnabled));
         OnPropertyChanged(nameof(IsRujukanEnabled));
@@ -1042,13 +1017,13 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Verifikasi hanya bisa dimulai saat sesi login valid, tidak ada proses lain, ada pasien
+    /// Verifikasi hanya bisa dimulai saat tidak ada proses lain, ada pasien
     /// terpilih, dan <c>ssn</c> pasien bisa dipakai sebagai <c>keyword</c> (§11). Perangkat yang
     /// belum siap tidak dicek di sini: kegagalannya muncul sebagai status panel yang jelas
     /// lewat <see cref="FingerprintExceptions"/>.
     /// </summary>
     private bool CanVerifikasiFinger() =>
-        IsLoggedIn && !IsBusy && !IsFingerprintBusy
+        !IsBusy && !IsFingerprintBusy
         && PatientId.Length > 0 && ResolvedJnsFilter.Length > 0;
 
     /// <summary>
@@ -1215,27 +1190,10 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Status sesi dipakai overlay "Login Required" (§10.3). Logout membuang state pasien
-    /// agar tidak terbawa ke sesi berikutnya; generation counter yang dinaikkan di sini
-    /// membuat respons API yang masih berjalan tidak pernah menimpa state sesi baru.
-    /// </summary>
-    public void OnSessionChanged(bool loggedIn)
-    {
-        IsLoggedIn = loggedIn;
-
-        if (loggedIn)
-            return;
-
-        NomorRekamMedis = string.Empty;
-        ClearPatient();
-        SetStatus(string.Empty, false);
-    }
-
-    /// <summary>
-    /// "Bersihkan" hanya butuh sesi login dan tidak ada proses berjalan. Tombolnya sudah ada di
+    /// "Bersihkan" hanya butuh tidak ada proses berjalan. Tombolnya sudah ada di
     /// view; tanpa command, state pasien/rujukan/verifikasi tidak bisa direset dari UI.
     /// </summary>
-    private bool CanBersihkan() => IsLoggedIn && !IsBusy;
+    private bool CanBersihkan() => !IsBusy;
 
     /// <summary>
     /// Mengembalikan halaman ke state awal: No. RM, identitas pasien, rujukan, poli, dokter, dan
@@ -1255,10 +1213,10 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Pencarian hanya boleh berjalan saat sesi login valid dan tidak ada pencarian lain
+    /// Pencarian hanya boleh berjalan saat tidak ada pencarian lain
     /// (§10.3). CanExecute menutup tombol cari sekaligus KeyBinding Enter pada TextBox No. RM.
     /// </summary>
-    private bool CanCariPasien() => IsLoggedIn && !IsBusy;
+    private bool CanCariPasien() => !IsBusy;
 
     /// <summary>
     /// Mencari pasien berdasarkan No. Rekam Medis (searchType = 2). Input kosong
@@ -1270,11 +1228,6 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
     {
         // Satu pencarian pada satu waktu; tombol dan input juga nonaktif saat IsBusy.
         if (IsBusy)
-            return;
-
-        // Overlay "Login Required" aktif: pencarian tidak boleh berjalan, termasuk lewat
-        // KeyBinding Enter pada TextBox No. RM (§10.3).
-        if (!IsLoggedIn)
             return;
 
         // Trim saja: No. RM tidak pernah diubah ke angka, jadi nol di depan tetap utuh.
@@ -1384,7 +1337,7 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
             var result = await Task.Run(
                 () => _services.Rujukan.FirstRujukanFromPatientId(patientId));
 
-            // Respons usang: No. RM berubah, pencarian lain dimulai, atau logout.
+            // Respons usang: No. RM berubah atau pencarian lain dimulai.
             if (generation != _searchGeneration || rujukanGeneration != _rujukanGeneration)
                 return;
 

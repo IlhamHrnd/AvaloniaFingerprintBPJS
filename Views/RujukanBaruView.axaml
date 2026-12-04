@@ -484,30 +484,6 @@
       </StackPanel>
     </ScrollViewer>
 
-    <!-- ===== Overlay "Login Required" (§8.5, §10.3) =====
-         Sama persis dengan overlay di VerifikasiView/KodeBookingView; hanya teks caption
-         yang berbeda. Scrim menutup header + form (RowSpan 2) sehingga tidak ada kontrol
-         yang bisa diklik selama sesi belum login. -->
-    <Border Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding !IsLoggedIn}"
-            Background="{DynamicResource App.Background.Overlay.Brush}">
-      <Border MaxWidth="420" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center"
-              Background="{DynamicResource App.Surface.Card.Brush}"
-              BorderBrush="{DynamicResource App.Border.Default.Brush}" BorderThickness="1"
-              CornerRadius="{StaticResource App.Radius.XL}"
-              BoxShadow="{StaticResource App.Shadow.Popup}"
-              Padding="20">
-        <StackPanel Spacing="{StaticResource App.Space.M}" HorizontalAlignment="Center">
-          <TextBlock Classes="glyph" Text="&#xE72E;" FontSize="32"
-                     Foreground="{DynamicResource App.Text.Muted.Brush}"
-                     HorizontalAlignment="Center" />
-          <TextBlock Classes="h1" Text="Login Required" HorizontalAlignment="Center" />
-          <TextBlock Classes="caption" Text="Silakan login untuk mengaktifkan proses registrasi rujukan."
-                     TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
-          <Button Classes="primary large" Content="Login Sekarang"
-                  Command="{Binding RequestLoginNowCommand}"
-                  HorizontalAlignment="Center" Margin="0,4,0,0" />
-        </StackPanel>
-      </Border>
-    </Border>
+    <!-- Overlay "Login Required" dihapus: tidak ada sesi login pada aplikasi ini. -->
   </Grid>
 </UserControl>

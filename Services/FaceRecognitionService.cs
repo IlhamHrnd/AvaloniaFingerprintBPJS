@@ -45,8 +45,8 @@ public sealed class FaceRecognitionService : BaseService, IDisposable
     private FaceRecognition? _faceRecognition;
     private bool _disposed;
 
-    public FaceRecognitionService(IConfiguration configuration, SessionService session)
-        : base(configuration, session)
+    public FaceRecognitionService(IConfiguration configuration)
+        : base(configuration)
     {
         _modelDirectory = ResolveModelDirectory(configuration["FaceRecognition:ModelDirectory"]);
         _detector = ParseDetector(configuration["FaceRecognition:Detector"]);
@@ -399,7 +399,7 @@ public sealed class FaceRecognitionService : BaseService, IDisposable
     public Root<Models.FaceRecognition.Verify.Root> Verify(Filters.FaceRecognition.Verify verify)
     {
         var result = new Root<Models.FaceRecognition.Verify.Root>();
-        var header = headers(Session.UserId);
+        var header = headers(currentUsername);
 
         var response = RestResponse(url, "Frista/Verify", timeout, header, 1, 2, verify);
         try
@@ -420,7 +420,7 @@ public sealed class FaceRecognitionService : BaseService, IDisposable
     public Root<Models.FaceRecognition.NIK.Root> Nik(Filters.FaceRecognition.NIK nik)
     {
         var result = new Root<Models.FaceRecognition.NIK.Root>();
-        var header = headers(Session.UserId);
+        var header = headers(currentUsername);
 
         var response = RestResponse(url, "Frista/Nik", timeout, header, 1, 2, nik);
         try

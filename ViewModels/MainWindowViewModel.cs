@@ -27,21 +27,16 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             ? File.GetLastWriteTime(assembly.Location).ToString("yyyy-MM-dd HH:mm")
             : DateTime.Now.ToString("yyyy-MM-dd HH:mm");
 
-        services.Session.Changed += OnSessionChanged;
         services.Fingerprint.DeviceStateChanged += OnDeviceStateChanged;
         services.Camera.DeviceStatusChanged += OnCameraStatusChanged;
 
         Verifikasi.CameraUsageChanged += OnVerifikasiCameraUsageChanged;
-        Verifikasi.RequestLogin = RequestLoginFromPage;
-        KodeBooking.RequestLogin = RequestLoginFromPage;
-        RujukanBaru.RequestLogin = RequestLoginFromPage;
 
         CurrentPage = Verifikasi;
 
         Trace.WriteLine($"[MainWindowViewModel] Initialized. ReaderState={_services.Fingerprint.DeviceState.State}, IsDeviceConnected={_services.Fingerprint.IsDeviceConnected}, DeviceName={_services.Fingerprint.DeviceName}");
         Trace.WriteLine($"[MainWindowViewModel] Initialized. IsCameraConnected={_services.Camera.IsDeviceConnected}, CameraName={_services.Camera.DeviceName}");
 
-        UpdateSessionState();
         UpdateDeviceState();
         UpdateCameraState();
     }
@@ -49,14 +44,6 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     public VerifikasiViewModel Verifikasi { get; }
     public KodeBookingViewModel KodeBooking { get; }
     public RujukanBaruViewModel RujukanBaru { get; }
-
-    [ObservableProperty] private bool _isLoggedIn;
-    [ObservableProperty] private string _loginButtonText = "Login";
-    [ObservableProperty] private string _petugasName = "Belum login";
-    [ObservableProperty] private string _petugasDetail = "Silakan login untuk mengaktifkan verifikasi";
-    [ObservableProperty] private bool _isLoginBusy;
-
-    public Func<Task>? ShowLoginDialog { get; set; }
 
     /// <summary>Dipasang oleh MainWindow untuk membuka dialog Pengaturan Tema (§9.7).</summary>
     public Func<Task>? ShowThemeDialog { get; set; }
@@ -116,66 +103,6 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     [RelayCommand]
     private Task OpenThemeDialogAsync() => ShowThemeDialog?.Invoke() ?? Task.CompletedTask;
-
-    /// <summary>Tombol "Login Sekarang" pada overlay login di halaman (§10.3).</summary>
-    private void RequestLoginFromPage()
-    {
-        if (!IsLoggedIn && ToggleLoginCommand.CanExecute(null))
-            ToggleLoginCommand.Execute(null);
-    }
-
-    [RelayCommand]
-    private async Task ToggleLoginAsync()
-    {
-        if (IsLoggedIn)
-        {
-            _services.Session.SignOut();
-            return;
-        }
-
-        if (ShowLoginDialog is null)
-            return;
-
-        IsLoginBusy = true;
-        try
-        {
-            await ShowLoginDialog();
-        }
-        finally
-        {
-            IsLoginBusy = false;
-        }
-    }
-
-    private void OnSessionChanged(object? sender, EventArgs e) =>
-        Dispatcher.UIThread.Post(UpdateSessionState);
-
-    private void UpdateSessionState()
-    {
-        var session = _services.Session;
-        IsLoggedIn = session.IsLoggedIn;
-        LoginButtonText = session.IsLoggedIn ? "Logout" : "Login";
-
-        if (session.IsLoggedIn)
-        {
-            PetugasName = string.IsNullOrWhiteSpace(session.Nama) ? session.Username : session.Nama;
-            PetugasDetail = $"{session.Username} · login {session.LoginTime:HH:mm}";
-        }
-        else
-        {
-            PetugasName = "Belum login";
-            PetugasDetail = "Silakan login untuk mengaktifkan verifikasi";
-        }
-
-        Verifikasi.OnSessionChanged(session.IsLoggedIn);
-        KodeBooking.OnSessionChanged(session.IsLoggedIn);
-        RujukanBaru.OnSessionChanged(session.IsLoggedIn);
-
-        if (session.IsLoggedIn)
-            _ = EnsureCameraPreviewAsync();
-        else
-            _ = _services.Camera.StopPreviewAsync();
-    }
 
     [ObservableProperty] private bool _deviceConnected;
 
@@ -242,7 +169,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     private async Task EnsureCameraPreviewAsync()
     {
-        if (_previewStarting || _services.Camera.IsConnected || !_services.Session.IsLoggedIn)
+        if (_previewStarting || _services.Camera.IsConnected)
             return;
 
         if (!_services.Camera.IsDeviceConnected)

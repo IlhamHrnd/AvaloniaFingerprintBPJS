@@ -18,19 +18,26 @@ public sealed class AppServices : IDisposable
 
         PurgeLegacyBiometricStore(Settings.Configuration);
 
-        Session = new SessionService();
-        AppUser = new AppUserServices(Settings.Configuration, Session);
-        Fingerprint = new FingerprintServices(Settings.Configuration, Session);
-        Camera = new CameraServices(Settings.Configuration, Session);
-        Appointment = new AppointmentServices(Settings.Configuration, Session);
-        Patient = new PatientServices(Settings.Configuration, Session);
-        Rujukan = new RujukanServices(Settings.Configuration, Session);
-        Registration = new RegistrationServices(Settings.Configuration, Session);
-        ServiceUnit = new ServiceUnitServices(Settings.Configuration, Session);
-        Paramedic = new ParamedicServices(Settings.Configuration, Session);
-        Printout = new PrintoutServices(Settings.Configuration, Session);
+        // Identitas petugas berasal dari konfigurasi (FingerSettings:CurrentUsername). Nilai yang
+        // sama dipakai setiap service sebagai header Authorization Bearer dan sebagai userId pada
+        // Create Registration (lihat BaseService.currentUsername). Bila kosong, aplikasi tetap
+        // berjalan; request BPJS dikirim tanpa header Authorization dan galat ditangani lewat
+        // pesan service yang sudah ada, bukan lewat UI login.
+        var currentUsername = Settings.Configuration["FingerSettings:CurrentUsername"]?.Trim();
+        if (string.IsNullOrEmpty(currentUsername))
+            Trace.WriteLine("[AppServices] FingerSettings:CurrentUsername kosong. Request BPJS dikirim tanpa header Authorization.");
 
-        FaceRecognition = new FaceRecognitionService(Settings.Configuration, Session);
+        Fingerprint = new FingerprintServices(Settings.Configuration);
+        Camera = new CameraServices(Settings.Configuration);
+        Appointment = new AppointmentServices(Settings.Configuration);
+        Patient = new PatientServices(Settings.Configuration);
+        Rujukan = new RujukanServices(Settings.Configuration);
+        Registration = new RegistrationServices(Settings.Configuration);
+        ServiceUnit = new ServiceUnitServices(Settings.Configuration);
+        Paramedic = new ParamedicServices(Settings.Configuration);
+        Printout = new PrintoutServices(Settings.Configuration);
+
+        FaceRecognition = new FaceRecognitionService(Settings.Configuration);
     }
 
     private static void PurgeLegacyBiometricStore(IConfiguration config)
@@ -53,8 +60,6 @@ public sealed class AppServices : IDisposable
 
     public AppSettings Settings { get; }
     public ThemeService Theme { get; }
-    public SessionService Session { get; }
-    public AppUserServices AppUser { get; }
     public FingerprintServices Fingerprint { get; }
     public CameraServices Camera { get; }
     public AppointmentServices Appointment { get; }

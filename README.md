@@ -12,12 +12,13 @@ project WinForms `KonfirmasiPendaftaranOnline`:
 
 ## Perilaku utama
 
-* **Semua tab terkunci sebelum login.** `TabItem.IsEnabled` terikat ke
-  `MainWindowViewModel.IsLoggedIn`, dan sebuah overlay menjelaskan cara membukanya.
-* **Tombol Login di kanan atas** membuka dialog `LoginWindow`. Kredensial dikirim ke
-  endpoint `Bpjs:LoginUrl`; token yang dikembalikan disimpan di `SessionService` dan
-  dipakai sebagai header `token` pada panggilan verifikasi/registrasi. Tombol yang sama
-  berubah menjadi **Logout** setelah login.
+* **Tanpa login sama sekali.** Aplikasi langsung membuka halaman **Verifikasi Sidik Jari**;
+  tidak ada dialog login, tombol Login/Logout, maupun overlay "Login Required". Identitas
+  petugas diisi dari `FingerSettings:CurrentUsername` pada `appsettings.json` dan langsung
+  dipakai sebagai header `Authorization: Bearer` ke service BPJS sekaligus `userId`
+  registrasi, jadi mengubahnya cukup lewat file konfigurasi + jalankan ulang aplikasi (tanpa
+  rebuild). Bila nilainya kosong, aplikasi tetap berjalan tetapi request BPJS dikirim tanpa
+  header Authorization.
 * **Deteksi USB fingerprint.** `UsbDeviceWatcher` menggabungkan dua sinyal: langganan WMI
   `Win32_DeviceChangeEvent` (reaksi seketika saat dicabut/dipasang) dan pemindaian ulang
   berkala sebagai jaring pengaman. Bila SDK DigitalPersona tersedia, daftar reader dari
@@ -94,8 +95,8 @@ project WinForms `KonfirmasiPendaftaranOnline`:
     `Source` berubah — menulis ke bitmap yang sama tidak akan terlihat bergerak. Pembacaan frame
     berjalan di thread background dan penggambaran di UI thread, dengan frame yang datang saat UI
     masih sibuk dibuang supaya tidak menumpuk (target ~20 fps).
-  * **Siklus hidup.** Stream dibuka otomatis setelah login dan saat device terdeteksi, ditutup
-    saat logout, dan dilepas saat aplikasi ditutup (`AppServices.Dispose()`).
+  * **Siklus hidup.** Stream dibuka otomatis saat device terdeteksi pada mode Wajah, dan
+    dilepas saat aplikasi ditutup (`AppServices.Dispose()`).
   * **Indikator hijau = stream benar-benar terbuka.** Header dan halaman Verifikasi Wajah
     menurunkan status dari kondisi stream, bukan dari deteksi device: `Kamera terhubung`
     (stream berjalan), `Kamera gagal dibuka` (device ada tetapi stream gagal dibuka), dan
@@ -152,6 +153,22 @@ project WinForms `KonfirmasiPendaftaranOnline`:
 `Apps:CameraIndex` (opsional, default `null`) mengunci index kamera OpenCV untuk live view.
 Biarkan `null` untuk pencarian otomatis; isi angka (mis. `0`) bila mesin punya lebih dari satu
 kamera dan kamera yang diinginkan bukan yang pertama ditemukan.
+
+`FingerSettings:CurrentUsername` (wajib untuk operasi BPJS) adalah identitas petugas:
+
+```json
+"FingerSettings": { "CurrentUsername": "tarakan" }
+```
+
+Nilai ini dibaca sekali saat startup (`AppSettings.Load()` → `AppServices`/`BaseService`) dan
+dipakai langsung sebagai header `Authorization: Bearer` pada service
+Patient/Rujukan/Registration/Printout/ServiceUnit/Paramedic/Appointment serta Finger/Verify, dan
+sebagai `userId` pada Create Registration. Karena `reloadOnChange` bernilai `false`, perubahan
+konfigurasi berlaku setelah aplikasi dijalankan ulang — cukup edit `appsettings.json` di folder
+aplikasi (file ini disalin ke output/publish sebagai file terpisah, tidak ditanam ke executable),
+tanpa rebuild atau update. Bila nilainya kosong atau tidak ditemukan, aplikasi tetap berjalan:
+request BPJS dikirim tanpa header Authorization, dan halaman Rujukan Baru menampilkan pesan
+bahwa konfigurasi belum diisi.
 
 Kunci `FaceRecognition` dijelaskan di bagian [Pengenalan wajah](#pengenalan-wajah-encoding-128-nilai).
 
@@ -382,7 +399,7 @@ melainkan ke `runtimes\win-x64\native\` (layout RID standar) dan diselesaikan le
 ## Keamanan data biometrik
 
 Aplikasi ini **tidak menyimpan data biometrik pasien sama sekali** — tidak ke database,
-file permanen, cache, session, maupun log.
+file permanen, cache, maupun log.
 
 * **Sidik jari.** Template dan gambar jari hanya hidup di memori ViewModel selama satu
   siklus kerja: `Capture → memori → kirim ke API → terima respons → release`.
@@ -390,7 +407,7 @@ file permanen, cache, session, maupun log.
   `RegistrasiFingerprintViewModel` mengirim ke `Finger/AddPeserta` (BPJS), lalu keduanya
   membersihkan template/gambar lewat reset. Tidak ada salinan lokal yang tertinggal.
 * **Wajah.** Foto yang dipilih/di-capture dibaca ke `MemoryStream`, dan face encoding
-  128 nilai disimpan sebagai field in-memory yang di-`null`-kan saat reset, logout, atau
+  128 nilai disimpan sebagai field in-memory yang di-`null`-kan saat reset atau
   proses ulang. Encoding tidak pernah ditulis ke disk.
 * **Log.** `Trace.WriteLine` hanya mencatat nama/status device, jumlah percobaan, dan
   pesan error — tidak pernah payload biometrik (template, encoding, atau base64 gambar).
@@ -408,7 +425,8 @@ file permanen, cache, session, maupun log.
   Avalonia sempat mengisinya dengan daftar registrasi lokal (`registrations.json`), tetapi
   fitur beserta penyimpanan biometriknya dihapus total — lihat
   [Keamanan data biometrik](#keamanan-data-biometrik).
-* Kredensial petugas tidak lagi di-hardcode di `LoginPetugas.cs`; diisi lewat dialog login.
+* Kredensial petugas tidak lagi di-hardcode di `LoginPetugas.cs` maupun lewat dialog login;
+  nilainya diisi dari `FingerSettings:CurrentUsername` pada `appsettings.json`.
 * RestSharp diganti `HttpClient`, `System.Drawing` diganti SkiaSharp
   (lihat `Services/ImageCodec.cs`), dan `AutoClosingMessageBox` diganti pesan inline.
 * Verifikasi tidak lagi menulis ke tabel `PatientBiometric` — kode itu sudah dikomentari

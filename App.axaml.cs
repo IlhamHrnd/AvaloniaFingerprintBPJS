@@ -22,37 +22,11 @@ public partial class App : Application
             services.Fingerprint.Start();
             services.Camera.Start();
 
-            if (!services.Session.IsLoggedIn)
-            {
-                var loginViewModel = new LoginViewModel(services);
-                var loginWindow = new LoginWindow
-                {
-                    DataContext = loginViewModel,
-                    WindowStartupLocation = Avalonia.Controls.WindowStartupLocation.CenterScreen,
-                    // Window login startup tampil Full Screen seperti MainWindow; kartu login
-                    // tetap selebar desain (MaxWidth di LoginWindow.axaml) dan terpusat.
-                    WindowState = Avalonia.Controls.WindowState.FullScreen
-                };
-
-                loginViewModel.RequestClose = () =>
-                {
-                    if (loginViewModel.Succeeded)
-                    {
-                        var mainViewModel = new MainWindowViewModel(services);
-                        var mainWindow = new MainWindow { DataContext = mainViewModel };
-                        desktop.MainWindow = mainWindow;
-                        mainWindow.Show();
-                        loginWindow.Close();
-                    }
-                };
-
-                desktop.MainWindow = loginWindow;
-            }
-            else
-            {
-                var mainViewModel = new MainWindowViewModel(services);
-                desktop.MainWindow = new MainWindow { DataContext = mainViewModel };
-            }
+            // Tidak ada login interaktif: identitas petugas diisi AppServices dari
+            // FingerSettings:CurrentUsername, sehingga aplikasi langsung membuka MainWindow
+            // dengan halaman awal Verifikasi Sidik Jari.
+            var mainViewModel = new MainWindowViewModel(services);
+            desktop.MainWindow = new MainWindow { DataContext = mainViewModel };
         }
 
         base.OnFrameworkInitializationCompleted();

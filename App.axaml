@@ -325,27 +325,6 @@
       <Setter Property="Height" Value="{StaticResource App.Control.Height.Large}" />
       <Setter Property="MinWidth" Value="120" />
     </Style>
-    <!-- Varian subtle-on-dark untuk Logout di sidebar (§8.2) -->
-    <Style Selector="Button.primary.on-dark">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="{DynamicResource App.Text.OnSidebar.Brush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource App.Border.Strong.Brush}" />
-    </Style>
-    <Style Selector="Button.primary.on-dark:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource App.Surface.SidebarHover.Brush}" />
-      <Setter Property="Foreground" Value="{DynamicResource App.Text.OnSidebar.Brush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource App.Border.Strong.Brush}" />
-    </Style>
-    <Style Selector="Button.primary.on-dark:pressed /template/ ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource App.Surface.SidebarActive.Brush}" />
-      <Setter Property="Foreground" Value="{DynamicResource App.Text.OnAccent.Brush}" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-    <Style Selector="Button.primary.on-dark:disabled /template/ ContentPresenter">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="{DynamicResource App.Text.OnSidebar.Brush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource App.Border.Strong.Brush}" />
-    </Style>
 
 
     <!-- Secondary: aksi pendukung -->

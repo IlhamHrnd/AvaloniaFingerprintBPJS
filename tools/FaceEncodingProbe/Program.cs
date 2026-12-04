@@ -69,7 +69,7 @@ internal static class Program
 
         var configuration = BuildConfiguration(settingsPath, modelsDir);
 
-        using (var service = new FaceRecognitionService(configuration, new SessionService()))
+        using (var service = new FaceRecognitionService(configuration))
         {
             Probe.Info("IsReady", service.IsReady.ToString(CultureInfo.InvariantCulture));
             Probe.Info("resolved", service.ModelDirectory);
@@ -411,7 +411,7 @@ internal static class Program
                 ["FaceRecognition:ModelDirectory"] = emptyDir,
             }).Build();
 
-            using var broken = new FaceRecognitionService(brokenConfig, new SessionService());
+            using var broken = new FaceRecognitionService(brokenConfig);
             Probe.Info("dir", emptyDir);
             Probe.Check("kasus8-IsReady", !broken.IsReady, "IsReady == false saat model belum diunduh");
 
@@ -449,7 +449,7 @@ internal static class Program
         await RunPooledBufferCaseAsync(service, obamaPath).ConfigureAwait(false);
 
         Probe.Case("Kasus 12: setelah Dispose service menolak dipakai, dan Dispose idempotent");
-        var disposable = new FaceRecognitionService(configuration, new SessionService());
+        var disposable = new FaceRecognitionService(configuration);
         disposable.Dispose();
         disposable.Dispose();
         Probe.Check("kasus12-idempotent", true, "Dispose() dua kali berturut-turut tidak melempar");
@@ -506,7 +506,7 @@ internal static class Program
         }, logSource: false);
 
         List<double>? uncapped;
-        using (var uncappedService = new FaceRecognitionService(uncappedConfig, new SessionService()))
+        using (var uncappedService = new FaceRecognitionService(uncappedConfig))
         {
             uncapped = await Probe.ExpectEncodingAsync("kasus13",
                 () => uncappedService.GetFaceEncodingFromFileAsync(obama)).ConfigureAwait(false);
@@ -562,7 +562,7 @@ internal static class Program
                 ["FaceRecognition:Upsample"] = upsample.ToString(CultureInfo.InvariantCulture),
             }, logSource: false);
 
-            using var service = new FaceRecognitionService(configuration, new SessionService());
+            using var service = new FaceRecognitionService(configuration);
 
             var cells = new List<string>();
             foreach (var variant in variants)

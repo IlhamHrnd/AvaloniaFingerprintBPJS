@@ -54,7 +54,7 @@ namespace AvaloniaFingerprint.Services
 
         private CameraStreamState _state = CameraStreamState.Idle;
 
-        public CameraPreviewServices(IConfiguration config, SessionService session) : base(config, session)
+        public CameraPreviewServices(IConfiguration config) : base(config)
         {
         }
 

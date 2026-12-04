@@ -53,9 +53,6 @@ public sealed partial class KodeBookingViewModel : ViewModelBase
     }
 
     [ObservableProperty]
-    private bool _isLoggedIn;
-
-    [ObservableProperty]
     private bool _isBusy;
 
     [ObservableProperty]
@@ -66,21 +63,6 @@ public sealed partial class KodeBookingViewModel : ViewModelBase
 
     [ObservableProperty]
     private bool _statusIsError;
-
-    /// <summary>Diisi MainWindowViewModel; tombol "Login Sekarang" pada overlay login (§10.3).</summary>
-    public Action? RequestLogin { get; set; }
-
-    [RelayCommand]
-    private void RequestLoginNow() => RequestLogin?.Invoke();
-
-    public void OnSessionChanged(bool loggedIn)
-    {
-        IsLoggedIn = loggedIn;
-        if (!loggedIn)
-        {
-            Reset();
-        }
-    }
 
     [RelayCommand]
     private async Task SubmitAsync()
@@ -334,7 +316,8 @@ public sealed partial class KodeBookingViewModel : ViewModelBase
                 {
                     rptSource = rptSource,
                     parameters = parameters,
-                    printerName = printerLaser
+                    printerName = printerLaser,
+                    copies = 4
                 });
             }
             catch (Exception e)

@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace AvaloniaFingerprint.Services
 {
-    public class CameraDeviceWatcherServices(IConfiguration config, SessionService session) : BaseService(config, session), IDisposable
+    public class CameraDeviceWatcherServices(IConfiguration config) : BaseService(config), IDisposable
     {
         private const string CameraPnpClass = "Camera";
 

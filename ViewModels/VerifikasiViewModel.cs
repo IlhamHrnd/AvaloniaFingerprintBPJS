@@ -46,7 +46,6 @@ public sealed partial class VerifikasiViewModel : ViewModelBase
     public VerifikasiViewModel(AppServices services)
     {
         _services = services;
-        IsLoggedIn = services.Session.IsLoggedIn;
         DeviceConnected = services.Fingerprint.IsDeviceConnected;
 
         _services.Camera.FrameReady += OnFrameReady;
@@ -58,12 +57,6 @@ public sealed partial class VerifikasiViewModel : ViewModelBase
     }
 
     public event Action? CameraUsageChanged;
-
-    /// <summary>Diisi MainWindowViewModel; tombol "Login Sekarang" pada overlay login (§10.3).</summary>
-    public Action? RequestLogin { get; set; }
-
-    [RelayCommand]
-    private void RequestLoginNow() => RequestLogin?.Invoke();
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(VerifyCommand))]
@@ -128,10 +121,6 @@ public sealed partial class VerifikasiViewModel : ViewModelBase
 
         CameraUsageChanged?.Invoke();
     }
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(VerifyCommand))]
-    private bool _isLoggedIn;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(VerifyCommand))]
@@ -348,31 +337,6 @@ public sealed partial class VerifikasiViewModel : ViewModelBase
         ResultKeterangan = string.Empty;
         FingerImage = null;
         HasResult = false;
-    }
-
-    public void OnSessionChanged(bool loggedIn)
-    {
-        IsLoggedIn = loggedIn;
-        if (loggedIn)
-            return;
-
-        ClearFrames();
-
-        CapturedPhoto = null;
-        UploadedPhoto = null;
-        _uploadedPhotoBytes = null;
-        IsShowingUploadedPhoto = false;
-
-        FingerImage = null;
-        ResetResult();
-        IsScanning = false;
-        ScanStatus = string.Empty;
-
-        ResetFaceProgress();
-
-        IdentityNumber = string.Empty;
-
-        SetStatus(string.Empty, false);
     }
 
     public void OnCameraStatusChanged(bool connected, string? cameraStatus, string? cameraDetail)
@@ -692,12 +656,6 @@ public sealed partial class VerifikasiViewModel : ViewModelBase
                 return;
             }
 
-            if (!IsLoggedIn)
-            {
-                SetStatus("Sesi login belum aktif. Silakan login ulang sebelum verifikasi wajah.", true);
-                return;
-            }
-
             if (IsConnecting)
             {
                 SetStatus("Kamera masih sedang dihubungkan. Tunggu sampai kamera siap.", true);
@@ -752,7 +710,7 @@ public sealed partial class VerifikasiViewModel : ViewModelBase
             {
                 encoding = encoding,
                 id = identity,
-                token = _services.Session.Token ?? string.Empty
+                token = string.Empty
             }));
 
             if (IsStaleFacePhoto(generation))
@@ -788,7 +746,7 @@ public sealed partial class VerifikasiViewModel : ViewModelBase
             var nik = await Task.Run(() => _services.FaceRecognition.Nik(new Filters.FaceRecognition.NIK
             {
                 nik = identity,
-                token = _services.Session.Token ?? string.Empty
+                token = string.Empty
             }));
 
             if (IsStaleFacePhoto(generation))
@@ -1046,7 +1004,8 @@ public sealed partial class VerifikasiViewModel : ViewModelBase
                     {
                         rptSource = rptSource,
                         parameters = parameters,
-                        printerName = printerLaser
+                        printerName = printerLaser,
+                        copies = 4
                     });
                 }
                 catch (Exception e)
@@ -1204,7 +1163,7 @@ public sealed partial class VerifikasiViewModel : ViewModelBase
         }
     }
 
-    private bool CanVerify() => IsFingerprintMode && IsLoggedIn && DeviceConnected && !IsBusy && !IsVerifyingFace && !IsConnecting && IsIdentityValid;
+    private bool CanVerify() => IsFingerprintMode && DeviceConnected && !IsBusy && !IsVerifyingFace && !IsConnecting && IsIdentityValid;
 
     [RelayCommand(CanExecute = nameof(CanVerify))]
     private async Task VerifyAsync()
@@ -1478,7 +1437,8 @@ public sealed partial class VerifikasiViewModel : ViewModelBase
                     {
                         rptSource = rptSource,
                         parameters = parameters,
-                        printerName = printerLaser
+                        printerName = printerLaser,
+                        copies = 4
                     });
                 }
                 catch (Exception e)
