@@ -26,6 +26,10 @@ public sealed partial class VerifikasiViewModel : ViewModelBase
 
     private const int BpjsLength = 13;
 
+    // Durasi bawaan tampil gambar sidik jari (detik) bila
+    // FingerSettings:FingerImageDisplayDurationSeconds tidak ada atau tidak valid.
+    private const int DefaultFingerImageDisplaySeconds = 15;
+
     private static readonly TimeSpan VerifyTimeoutMs = TimeSpan.FromSeconds(15);
 
     private readonly AppServices _services;
@@ -43,10 +47,25 @@ public sealed partial class VerifikasiViewModel : ViewModelBase
     // proses lama tidak menimpa status/hasil dari foto terbaru.
     private int _facePhotoGeneration;
 
+    // Countdown tampil gambar sidik jari pasien. Satu DispatcherTimer dipakai ulang
+    // (Stop() lalu Start() untuk hasil terbaru) sehingga tidak pernah ada dua countdown
+    // berjalan bersamaan. Instance dibuat di field initializer supaya tidak pernah null
+    // ketika ResetResult() dipanggil sebelum constructor selesai.
+    private readonly DispatcherTimer _fingerImageTimer = new();
+
     public VerifikasiViewModel(AppServices services)
     {
         _services = services;
         DeviceConnected = services.Fingerprint.IsDeviceConnected;
+
+        // Handler countdown dipasang sekali di sini agar tidak menumpuk setiap kali timer
+        // dipakai ulang. Saat waktu habis hanya FingerImage yang dilepas; identitas, status,
+        // dan hasil verifikasi tidak disentuh (ResetResult sengaja tidak dipanggil).
+        _fingerImageTimer.Tick += (_, _) =>
+        {
+            _fingerImageTimer.Stop();
+            FingerImage = null;
+        };
 
         _services.Camera.FrameReady += OnFrameReady;
 
@@ -317,7 +336,30 @@ public sealed partial class VerifikasiViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsIdleFaceHint));
     }
 
-    partial void OnIsBusyChanged(bool value) => NotifyResultState();
+    partial void OnIsBusyChanged(bool value)
+    {
+        NotifyResultState();
+
+        // Countdown hanya berjalan ketika gambar sidik jari benar-benar tampil, yaitu saat
+        // verifikasi selesai (IsBusy false → panel kembali ke State 3/Success). Timer selalu
+        // dihentikan lebih dulu supaya countdown gambar sebelumnya dibatalkan dan gambar
+        // terbaru memakai durasi penuh; tidak ada timer ganda.
+        _fingerImageTimer.Stop();
+
+        if (value || !HasResult || FingerImage is null || !IsFingerprintMode)
+            return;
+
+        // Durasi dibaca dari appsettings.json (dibaca saat countdown dimulai, jadi nilai
+        // terbaru berlaku setelah aplikasi dijalankan ulang tanpa rebuild).
+        var displaySeconds = int.TryParse(
+                _services.Settings.Configuration["FingerSettings:FingerImageDisplayDurationSeconds"],
+                out var configuredSeconds) && configuredSeconds > 0
+            ? configuredSeconds
+            : DefaultFingerImageDisplaySeconds;
+
+        _fingerImageTimer.Interval = TimeSpan.FromSeconds(displaySeconds);
+        _fingerImageTimer.Start();
+    }
 
     partial void OnIsVerifyingFaceChanged(bool value) => NotifyResultState();
 
@@ -331,6 +373,7 @@ public sealed partial class VerifikasiViewModel : ViewModelBase
 
     private void ResetResult()
     {
+        _fingerImageTimer.Stop();
         ResultNama = string.Empty;
         ResultNoKartu = string.Empty;
         ResultUsia = string.Empty;

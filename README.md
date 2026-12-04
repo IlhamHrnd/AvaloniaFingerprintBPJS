@@ -157,8 +157,19 @@ kamera dan kamera yang diinginkan bukan yang pertama ditemukan.
 `FingerSettings:CurrentUsername` (wajib untuk operasi BPJS) adalah identitas petugas:
 
 ```json
-"FingerSettings": { "CurrentUsername": "tarakan" }
+"FingerSettings": {
+  "CurrentUsername": "tarakan",
+  "FingerImageDisplayDurationSeconds": 15
+}
 ```
+
+`FingerSettings:FingerImageDisplayDurationSeconds` (opsional, default `15`) menentukan berapa detik
+gambar sidik jari pasien ditampilkan pada panel **Hasil Verifikasi** setelah verifikasi sidik jari
+berhasil. Countdown mulai berjalan saat gambar benar-benar tampil (panel berpindah dari *Processing*
+ke *Success*), dimulai ulang untuk setiap hasil baru, dan saat habis hanya `FingerImage` yang
+dikosongkan — nama, No. Kartu, usia, keterangan, status, dan banner hasil verifikasi tetap tampil
+(karena countdown tidak memanggil `ResetResult`). Nilai `0`, negatif, atau tidak valid jatuh ke
+default 15 detik.
 
 Nilai ini dibaca sekali saat startup (`AppSettings.Load()` → `AppServices`/`BaseService`) dan
 dipakai langsung sebagai header `Authorization: Bearer` pada service
