@@ -980,6 +980,7 @@ public sealed partial class VerifikasiViewModel : ViewModelBase
                 }
                 catch (Exception e)
                 {
+                    System.Diagnostics.Trace.WriteLine($"[Printout] Cetak gagal: {e}");
                     SetStatus(e.Message, true);
                     return;
                 }
@@ -1053,6 +1054,7 @@ public sealed partial class VerifikasiViewModel : ViewModelBase
                 }
                 catch (Exception e)
                 {
+                    System.Diagnostics.Trace.WriteLine($"[Printout] Cetak gagal: {e}");
                     ResetResult();
                     SetStatus(e.Message, true);
                     return;
@@ -1411,6 +1413,7 @@ public sealed partial class VerifikasiViewModel : ViewModelBase
                 }
                 catch (Exception e)
                 {
+                    System.Diagnostics.Trace.WriteLine($"[Printout] Cetak gagal: {e}");
                     ResetResult();
                     SetStatus(e.Message, true);
                     return;
@@ -1486,6 +1489,7 @@ public sealed partial class VerifikasiViewModel : ViewModelBase
                 }
                 catch (Exception e)
                 {
+                    System.Diagnostics.Trace.WriteLine($"[Printout] Cetak gagal: {e}");
                     ResetResult();
                     SetStatus(e.Message, true);
                     return;

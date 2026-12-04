@@ -1,6 +1,7 @@
 using AvaloniaFingerprint.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
+using System.Diagnostics;
 using System.Drawing.Printing;
 using Telerik.Reporting;
 using Telerik.Reporting.Drawing;
@@ -102,7 +103,9 @@ public abstract class ViewModelBase : ObservableObject
         }
         catch (Exception e)
         {
-            Console.WriteLine($"Error : {e.Message} - {e.InnerException?.Message}");
+            // Cetak e.ToString() (bukan hanya Message) supaya InnerException ikut tercatat:
+            // kegagalan dependency/report sering terbungkus TypeInitializationException.
+            Trace.WriteLine($"[Printout] Gagal mencetak '{print.printerName}': {e}");
         }
 
         return;

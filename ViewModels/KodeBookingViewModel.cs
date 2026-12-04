@@ -252,6 +252,7 @@ public sealed partial class KodeBookingViewModel : ViewModelBase
             }
             catch (Exception e)
             {
+                System.Diagnostics.Trace.WriteLine($"[Printout] Cetak gagal: {e}");
                 SetStatus(e.Message, true);
             }
         }
@@ -322,6 +323,7 @@ public sealed partial class KodeBookingViewModel : ViewModelBase
             }
             catch (Exception e)
             {
+                System.Diagnostics.Trace.WriteLine($"[Printout] Cetak gagal: {e}");
                 SetStatus(e.Message, true);
             }
         }

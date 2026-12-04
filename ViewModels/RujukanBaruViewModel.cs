@@ -465,6 +465,7 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
             }
             catch (Exception e)
             {
+                System.Diagnostics.Trace.WriteLine($"[Printout] Cetak gagal: {e}");
                 SetStatus(
                     $"Registrasi berhasil (No. SEP: {sepNo}, No. Registrasi: {registrationNo}), tetapi cetak SEP gagal: {e.Message}. Label belum dicetak.",
                     true);
@@ -548,6 +549,7 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
             }
             catch (Exception e)
             {
+                System.Diagnostics.Trace.WriteLine($"[Printout] Cetak gagal: {e}");
                 SetStatus(
                     $"Registrasi berhasil dan SEP sudah dicetak, tetapi cetak label gagal: {e.Message}.",
                     true);
