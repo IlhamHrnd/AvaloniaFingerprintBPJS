@@ -63,6 +63,7 @@ public abstract class ViewModelBase : ObservableObject
                         // 80 x 30 mm (setara 196,85 x 118,11 hundredths of an inch pada GDI PaperSize).
                         reportPage.PaperKind = PaperKind.Custom;
                         reportPage.PaperSize = new SizeU(Unit.Mm(laserWidth), Unit.Mm(laserHeight));
+                        useLabelLayout(report);
                     }
 
                     var paperWidth = reportPage.PaperSize.Width.ChangeType(UnitType.Inch).Value;
