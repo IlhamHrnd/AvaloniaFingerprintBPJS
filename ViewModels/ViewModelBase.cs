@@ -44,6 +44,8 @@ public abstract class ViewModelBase : ObservableObject
             };
 
             var laserPrinter = AppServices.Current.Settings.Configuration["Apps:PrinterLaser"] ?? string.Empty;
+            var laserWidth = int.Parse(AppServices.Current.Settings.Configuration["PrintSettings:LaserWidth"] ?? "65");
+            var laserHeight = int.Parse(AppServices.Current.Settings.Configuration["PrintSettings:LaserHeight"] ?? "30");
             var useLabelPaperSize = laserPrinter.Length > 0
                 && string.Equals(print.printerName, laserPrinter, StringComparison.OrdinalIgnoreCase);
 
@@ -60,7 +62,7 @@ public abstract class ViewModelBase : ObservableObject
                     {
                         // 80 x 30 mm (setara 196,85 x 118,11 hundredths of an inch pada GDI PaperSize).
                         reportPage.PaperKind = PaperKind.Custom;
-                        reportPage.PaperSize = new SizeU(Unit.Mm(80), Unit.Mm(30));
+                        reportPage.PaperSize = new SizeU(Unit.Mm(laserWidth), Unit.Mm(laserHeight));
                     }
 
                     var paperWidth = reportPage.PaperSize.Width.ChangeType(UnitType.Inch).Value;
