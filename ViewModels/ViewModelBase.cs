@@ -43,9 +43,6 @@ public abstract class ViewModelBase : ObservableObject
                 Copies = printCopies
             };
 
-            // Label PrinterLaser memakai stok label 50 x 30 mm. Nama printer dibaca dari kunci
-            // konfigurasi yang sama dengan yang dipakai ViewModel saat mengisi print.printerName,
-            // sehingga printer lain (PrinterNormal, dst.) tetap memakai ukuran halaman laporannya.
             var laserPrinter = AppServices.Current.Settings.Configuration["Apps:PrinterLaser"] ?? string.Empty;
             var useLabelPaperSize = laserPrinter.Length > 0
                 && string.Equals(print.printerName, laserPrinter, StringComparison.OrdinalIgnoreCase);
@@ -61,10 +58,9 @@ public abstract class ViewModelBase : ObservableObject
 
                     if (useLabelPaperSize)
                     {
-                        // 50 x 30 mm (setara 196,85 x 118,11 hundredths of an inch pada GDI PaperSize).
+                        // 80 x 30 mm (setara 196,85 x 118,11 hundredths of an inch pada GDI PaperSize).
                         reportPage.PaperKind = PaperKind.Custom;
-                        reportPage.PaperSize = new SizeU(Unit.Mm(50), Unit.Mm(30));
-                        useLabelLayout(report);
+                        reportPage.PaperSize = new SizeU(Unit.Mm(80), Unit.Mm(30));
                     }
 
                     var paperWidth = reportPage.PaperSize.Width.ChangeType(UnitType.Inch).Value;
@@ -119,7 +115,7 @@ public abstract class ViewModelBase : ObservableObject
     }
 
     /// <summary>
-    /// Tata letak ringkas label pasien (laporan Barcode) untuk stok label 50 x 30 mm milik
+    /// Tata letak ringkas label pasien (laporan Barcode) untuk stok label 80 x 30 mm milik
     /// PrinterLaser. Laporan Barcode didesain untuk kertas 83 x 30 mm, sehingga pada halaman
     /// 50 mm isinya akan terpotong bila ukuran item dibiarkan. Hanya nama/ukuran/posisi/font
     /// yang diperkecil; parameter, format, dan nilai data tidak diubah. Laporan lain dan
