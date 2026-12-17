@@ -13,6 +13,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Telerik.Reporting;
+using static AvaloniaFingerprint.Models.FaceRecognition.Verify;
 
 namespace AvaloniaFingerprint.ViewModels;
 
@@ -505,6 +506,13 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
                     }
                 ];
 
+                #region Age
+                var ageInDays = Converter.GetAgeInDay(Converter.StringToDateTime(labelData.tgllhr));
+                var ageInMonth = Converter.GetAgeInMonth(Converter.StringToDateTime(labelData.tgllhr));
+                var ageInYear = Converter.GetAgeInYear(Converter.StringToDateTime(labelData.tgllhr));
+                var ageSummary = $"{ageInYear}th {ageInMonth}bl {ageInDays}hr";
+                #endregion
+
                 List<Models.Master.Parameter> labelParameters =
                 [
                     new()
@@ -536,6 +544,11 @@ public sealed partial class RujukanBaruViewModel : ViewModelBase
                     {
                         name = "noantrian",
                         value = Converter.IntToString(labelData.noantrian)
+                    },
+                    new()
+                    {
+                        name = "usia",
+                        value = ageSummary
                     }
                 ];
 

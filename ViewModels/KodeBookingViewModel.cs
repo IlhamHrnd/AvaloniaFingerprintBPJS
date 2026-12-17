@@ -279,6 +279,13 @@ public sealed partial class KodeBookingViewModel : ViewModelBase
                     ReportDocument = new ReportLibrary.Barcode()
                 });
 
+                #region Age
+                var ageInDays = Converter.GetAgeInDay(Converter.StringToDateTime(data.tgllhr));
+                var ageInMonth = Converter.GetAgeInMonth(Converter.StringToDateTime(data.tgllhr));
+                var ageInYear = Converter.GetAgeInYear(Converter.StringToDateTime(data.tgllhr));
+                var ageSummary = $"{ageInYear}th {ageInMonth}bl {ageInDays}hr";
+                #endregion
+
                 parameters =
                 [
                     new()
@@ -310,6 +317,11 @@ public sealed partial class KodeBookingViewModel : ViewModelBase
                     {
                         name = "noantrian",
                         value = Converter.IntToString(data.noantrian)
+                    },
+                    new()
+                    {
+                        name = "usia",
+                        value = ageSummary
                     }
                 ];
 
